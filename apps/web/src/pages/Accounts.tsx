@@ -16,10 +16,11 @@ import { ProvisionalTax, YearEnd } from './YearEnd';
 import { Locks } from './Locks';
 import { ExportStudio } from '../components/ExportStudio';
 import { FinancialStatements } from './FinancialStatements';
+import { SarsStatements } from './SarsStatements';
 import { TurnoverTax, Vat201 } from '../components/TaxForms';
 import { sharePdf } from '../lib/share-pdf';
 
-type Tab = 'income' | 'balance' | 'trial' | 'ledger' | 'journals' | 'assets' | 'bank' | 'files' | 'checks' | 'locks' | 'yearend' | 'statements' | 'tax' | 'vat201' | 'export';
+type Tab = 'income' | 'balance' | 'trial' | 'ledger' | 'journals' | 'assets' | 'bank' | 'files' | 'checks' | 'locks' | 'yearend' | 'statements' | 'tax' | 'vat201' | 'sars' | 'export';
 
 export default function AccountsPage() {
   const [params, setParams] = useSearchParams();
@@ -38,6 +39,7 @@ export default function AccountsPage() {
             { value: 'balance' as Tab, label: 'Balance sheet' },
             { value: 'tax' as Tab, label: settings.turnoverTax ? 'Turnover tax' : 'Tax estimate' },
             ...(settings.vatRegistered ? [{ value: 'vat201' as Tab, label: 'VAT201' }] : []),
+            { value: 'sars', label: 'SARS statements' },
             ...(has('bank') ? [{ value: 'bank' as Tab, label: 'Bank statements' }] : []),
             ...(has('assets') ? [{ value: 'assets' as Tab, label: 'Assets' }] : []),
             { value: 'locks' as Tab, label: has('sales') ? 'Month end & locks' : 'Locks' },
@@ -67,6 +69,7 @@ export default function AccountsPage() {
       {tab === 'statements' && has('statements') && <FinancialStatements />}
       {tab === 'tax' && (settings.turnoverTax ? <TurnoverTax /> : <ProvisionalTax />)}
       {tab === 'vat201' && <Vat201 />}
+      {tab === 'sars' && <SarsStatements />}
       {tab === 'export' && <Exports />}
     </div>
   );

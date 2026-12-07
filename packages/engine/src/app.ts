@@ -24,6 +24,7 @@ import { registerSettingsRoutes } from './modules/settings.js';
 import { registerMarketRoutes } from './modules/market.js';
 import { registerStatementRoutes } from './modules/statements.js';
 import { registerVatRoutes } from './modules/vat.js';
+import { registerSarsStatementRoutes } from './modules/sars-statements.js';
 import { registerWorkerRoutes } from './modules/workers.js';
 import { registerYearEndRoutes } from './modules/yearend.js';
 import { registerArchiveRoutes } from './modules/archive.js';
@@ -73,6 +74,7 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: App; ctx: Ctx
   registerCostRoutes(app, ctx);
   registerDocumentRoutes(app, ctx);
   registerVatRoutes(app, ctx);
+  registerSarsStatementRoutes(app, ctx);
   registerReportRoutes(app, ctx);
   registerYearEndRoutes(app, ctx);
   registerPeriodRoutes(app, ctx);

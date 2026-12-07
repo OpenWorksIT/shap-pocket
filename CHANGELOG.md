@@ -15,6 +15,17 @@ What changed in each version of Shap Pocket, newest first.
   at its end (IFRS for SMEs 28.6); the books audit and the statements' checks say when it's
   missing or out of date, and the tax figures add the year's increase back (s7B). Figures from
   the leave records, for you and your accountant to check. docs/LEAVE.md.
+- **The EMP501's certificates as a file for e@syFile** (from Shap, in the code Pocket shares).
+  Payroll → SARS → EMP501: once the details SARS asks for are in (yours under "Your details for
+  SARS", each employee's under Employees, "For their tax certificate"), "The e@syFile file" makes
+  the IRP5 and IT3(a) certificates in the layout e@syFile Employer imports, instead of typing each
+  one in; until then it says what's missing. Each certificate keeps its number when the file is
+  made again. You import it into e@syFile, check it there and submit the EMP501: Shap Pocket files
+  nothing.
+- **SARS's statements of account beside the books** (from Shap). Accounts → SARS statements: type
+  in the balance on a VAT, PAYE (EMPSA) or income tax statement from eFiling, its date and the last
+  period on it, and see what the books have for the same day and periods, and the difference, with
+  where to look. Typed in for now.
 - From Shap's 1.33 audit, what it noted, put right in the shared code: an asset made from a cost
   checks the cost's own period is open; a cost type's change of kind is in the audit log with what
   it moved; a used payment account can't carry its history to another line of the statements.
