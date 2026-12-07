@@ -15,6 +15,7 @@ import { registerDashboardRoutes } from './modules/dashboard.js';
 import { registerDocumentRoutes } from './modules/documents.js';
 import { registerDuplicateRoutes } from './modules/duplicates.js';
 import { registerPayrollRoutes } from './modules/payroll.js';
+import { registerLeaveRoutes } from './modules/leave.js';
 import { registerPartnerRoutes } from './modules/partners.js';
 import { registerProjectRoutes } from './modules/projects.js';
 import { registerRecurringRoutes } from './modules/recurring.js';
@@ -23,6 +24,7 @@ import { registerSettingsRoutes } from './modules/settings.js';
 import { registerMarketRoutes } from './modules/market.js';
 import { registerStatementRoutes } from './modules/statements.js';
 import { registerVatRoutes } from './modules/vat.js';
+import { registerSarsStatementRoutes } from './modules/sars-statements.js';
 import { registerWorkerRoutes } from './modules/workers.js';
 import { registerYearEndRoutes } from './modules/yearend.js';
 import { registerArchiveRoutes } from './modules/archive.js';
@@ -72,6 +74,7 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: App; ctx: Ctx
   registerCostRoutes(app, ctx);
   registerDocumentRoutes(app, ctx);
   registerVatRoutes(app, ctx);
+  registerSarsStatementRoutes(app, ctx);
   registerReportRoutes(app, ctx);
   registerYearEndRoutes(app, ctx);
   registerPeriodRoutes(app, ctx);
@@ -89,6 +92,7 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: App; ctx: Ctx
   registerStatementRoutes(app, ctx);
   registerCompanyFileRoutes(app, ctx);
   registerPayrollRoutes(app, ctx);
+  registerLeaveRoutes(app, ctx);
   registerPartnerRoutes(app, ctx);
   // Sales at the counter (no stock: inventory is full Shap's), and the annual financial statements.
   registerSalesRoutes(app, ctx);
