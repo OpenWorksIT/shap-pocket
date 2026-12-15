@@ -193,20 +193,29 @@ Shap's CPD audit (section 7) has each review; what was Pocket's own:
   logged) and `-round10` (a cost type's kind can't move a closed period's VAT between boxes 14
   and 15), each failing without its fix.
 - **Next version, before release** (with Shap 1.34; Shap's CPDAUDIT.md, "The five reviews of
-  1.34"): Shap 1.34's first round of reviews, in the shared code: the share leaves out employees'
-  tax details (home address, cellphone, email, bank account, date of birth) and the contact person
-  for SARS, as the share panel says; e@syFile's initials are A to Z only, an IT3(a) with no tax
-  because of the medical scheme fees tax credit gives reason 08 (and needs the tax number), a
-  postal code abroad is cleaned, and certificates with that credit are left out of the file and
-  said (Pocket doesn't record the contributions SARS asks for); leave paid out and unpaid days at a
-  day's pay of the month's full salary (`monthly_salary_cents`, 048), leave stopping at the last
-  pay run for someone no longer employed, balances to the cent and days to the hundredth, the
-  opening balances asked for until given (`leave_opening_given`, 048), Leave pay owed made where
-  its code was taken, the year end's check and the books audit comparing Leave pay owed itself
-  with the records, and the directors' share from the books; provisional tax for a later year
-  isn't in an income tax statement's check; the newest 60 SARS statements are checked; the leave
-  setup caution and words. Shap's Sorted, usage billing and forecast findings don't arise (Pocket
-  has none of them), nor does hiding tax details from staff (one person). Tests:
-  `review-shap-1.34-leave.test.ts`, `review-shap-1.34-words.test.ts`, and new cases in
-  `share.test.ts`, `share-file.test.ts`, `easyfile.test.ts` and `sars-statements.test.ts`, each
-  failing without its fix.
+  1.34", both rounds): Shap 1.34's reviews, in the shared code. Round one (`41de945`): the share
+  leaves out employees' tax details and the contact person for SARS, as the share panel says;
+  e@syFile's initials A to Z, a postal code abroad cleaned, certificates with the medical scheme fees
+  tax credit left out and said (Pocket doesn't record the contributions SARS asks for); leave paid
+  out and unpaid days at a day's pay of the month's full salary (`monthly_salary_cents`, 048), leave
+  stopping at the last pay run for someone no longer employed, balances to the cent and days to the
+  hundredth, openings asked for until given (`leave_opening_given`, 048), Leave pay owed made where
+  its code was taken, the year end's check and the books audit comparing Leave pay owed itself with
+  the records, the directors' share from the books; provisional tax for a later year out of an income
+  tax statement's check; the newest 60 SARS statements; the leave setup caution. Round two: a year
+  end the leave records don't reach is the accountant's (not compared, not booked), the directors'
+  share taken as this year's where the records don't reach the year before (and said), the check
+  naming anyone whose opening is missing; the opening answered only by a tick or a change to its
+  figures; the month's full salary worked out afresh from the salary on file (and drafts across 048
+  given it); one day's pay to the cent; each pay line's medical credit kept (048; older lines worked
+  out again), a certificate left out by the credit its period took, with the credit (4116) on screen
+  and in the CSV, and reason 08 refused without it; Ø, Æ, Ð, Þ and ß in initials; a later year's tax
+  charge out of the income tax statement check; the revenue note's rows signed against the line;
+  and, Pocket's own, a guard that every column of a shared table is decided
+  (`share-columns.test.ts`, against the same file as Shap's: the share is made here). Shap's
+  Sorted, usage billing, forecast and staff findings don't arise (Pocket has none of them; on the
+  phone it's always the owner). Tests: `review-shap-1.34-leave.test.ts`,
+  `review-shap-1.34-round2-leave.test.ts`, `review-shap-1.34-words.test.ts`,
+  `share-columns.test.ts`, and new cases in `share.test.ts`, `share-file.test.ts`,
+  `easyfile.test.ts`, `sars-statements.test.ts`, `payroll.test.ts` and `leave.test.ts`, each failing
+  without its fix.

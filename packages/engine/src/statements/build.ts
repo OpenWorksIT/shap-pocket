@@ -45,7 +45,7 @@ import {
 } from '@shap/shared';
 import type { Db } from '../db/index.js';
 import { assessedLossBefore, freshTotals, getSettings, sbcAnswer } from '../lib/books.js';
-import { leaveOwedAt, leavePayAddBack } from '../lib/leave.js';
+import { leaveOwedAt, leavePayAddBack, namesOf } from '../lib/leave.js';
 import { defaultPolicies, directorsReport, governingFor, type StatementDetails, loadDetails } from './details.js';
 
 export interface Amounts {
@@ -686,7 +686,11 @@ export async function buildStatements(db: Db, fyEnd: string, detailsOverride?: S
   const plTable = (k: StatementLineKey) => {
     const accs = plAccounts.filter((a) => a.statementLine === k);
     const r = nonZero(accs.map((a) => ({ label: a.name, current: -val(a, 'mvCur'), prior: -val(a, 'mvPrior') })));
-    return { rows: [...r.map((x) => ({ ...x, current: Math.abs(x.current), prior: Math.abs(x.prior) })), { label: 'Total', current: Math.abs(sum(r.map((x) => x.current))), prior: Math.abs(sum(r.map((x) => x.prior))), bold: true }] };
+    // Each row signed against the line's own side (revenue a credit, finance costs a debit), so a
+    // row that takes the line down (a medical scheme's shortfall the practice accepted, say) shows
+    // as less and the rows add up to the total (23.30(b); 23.82 in the third edition).
+    const side = Math.sign(sum(r.map((x) => x.current + x.prior))) || 1;
+    return { rows: [...r.map((x) => ({ ...x, current: side * x.current, prior: side * x.prior })), { label: 'Total', current: side * sum(r.map((x) => x.current)), prior: side * sum(r.map((x) => x.prior)), bold: true }] };
   };
   if (revenue.length) addNote({ key: 'revenue', title: 'Revenue', paragraphs: [], tables: [plTable('revenue')] });
   const byKey = (keys: string[], mv: 'mvPrior' | 'mvCur') => sum(plAccounts.filter((a) => keys.includes(a.systemKey ?? '')).map((a) => val(a, mv)));
@@ -918,8 +922,23 @@ export async function buildStatements(db: Db, fyEnd: string, detailsOverride?: S
     const [booked] = await db<{ owedCents: string }[]>`select owed_cents from leave_pay_years where fy_end = ${fyEnd}`;
     const caveats =
       ' Leave earned before Shap’s leave records started for someone is in them only once it’s given (Payroll → Leave asks), and a provision your accountant already keeps on another account would count it twice: take that one out.';
+    const label = 'Annual leave pay owed to employees at the year end is in the books (IFRS for SMEs 28.6)';
+    if (owed.uncovered.length)
+      // Records that start after the year end for someone employed then can't say what was owed.
+      look(
+        label,
+        false,
+        `Shap’s leave records for ${namesOf(owed.uncovered)} start after the year end, so they can’t say what was owed then: the annual leave pay owed at this year end is your accountant’s figure (Leave pay owed holds ${formatZar(leaveHeld)}). Shap doesn’t book a year end its records don’t reach.`,
+      );
+    else if (owed.openings.length)
+      look(
+        label,
+        false,
+        `What ${namesOf(owed.openings)} ${owed.openings.length === 1 ? 'was' : 'were'} owed when Shap’s leave records for them started hasn’t been given (Payroll → Leave asks), so the ${formatZar(owed.cents)} the records show at the year end is short: give it under Employees, then book the year end again. Leave pay owed holds ${formatZar(leaveHeld)}.`,
+      );
+    else
     look(
-      'Annual leave pay owed to employees at the year end is in the books (IFRS for SMEs 28.6)',
+      label,
       leaveHeld === owed.cents,
       leaveHeld === owed.cents
         ? owed.cents
@@ -936,7 +955,9 @@ export async function buildStatements(db: Db, fyEnd: string, detailsOverride?: S
         ? `Bonuses owed to employees${dayMonths > 0 ? ', and leave owed on day labour,' : ''} at the year end are provided for (IFRS for SMEs 28.8${dayMonths > 0 ? ', 28.6' : ''})`
         : 'Leave pay and bonuses owed on day labour at the year end are provided for (IFRS for SMEs 28.6, 28.8)',
       false,
-      `${salaried ? 'A bonus earned by the year end and paid after it isn’t in Shap’s records' : 'Shap’s leave records are for employees on payroll, and Workers keeps no bonuses'}${dayMonths > 0 ? `${salaried ? ',' : ''} and Workers keeps no leave for day labour (from 24 hours a month, the BCEA’s leave applies: s19(1))` : ''}: if any is owing at the year end, your accountant provides for it with a journal.`,
+      salaried
+        ? `A bonus earned by the year end and paid after it isn’t in Shap’s records${dayMonths > 0 ? ', and Workers keeps no leave for day labour (from 24 hours a month, the BCEA’s leave applies: s19(1))' : ''}: if any is owing at the year end, your accountant provides for it with a journal.`
+        : 'Shap’s leave records are for employees on payroll: Workers keeps no leave or bonuses for day labour (from 24 hours a month, the BCEA’s leave applies: s19(1)). If any is owing at the year end, your accountant provides for it with a journal.',
     );
   // Day labour, usually employment in the law, paid outside Payroll (28.4(a)): what's owed on it isn't in the books.
   if (dayEmployees)

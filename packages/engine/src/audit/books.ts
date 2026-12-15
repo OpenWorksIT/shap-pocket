@@ -222,11 +222,14 @@ export async function auditBooks(db: Db, on = today()): Promise<AuditItem[]> {
   if (!leaveYears.some((y) => y.fyEnd === lastEnded.end) && !(lock && lock >= lastEnded.end)) {
     // Not booked for the last year end: what the leave records say is owed then against what Leave
     // pay owed holds (an earlier year's figure still there after the leave was paid out, say).
+    // Records that start after it for someone employed then can't say what was owed: the
+    // accountant's figure, not compared (and Shap won't book it).
     const owedThen = await leaveOwedAt(db, lastEnded.end);
     const [b] = await db<{ t: string }[]>`select coalesce(-sum(l.amount_cents), 0)::bigint as t from ledger l join accounts a on a.id = l.account_id where a.system_key = 'leave_payable' and l.date <= ${lastEnded.end}::date`;
-    if (owedThen.cents !== n(b!.t))
+    if (owedThen.uncovered.length) ok(`Leave pay owed at ${formatDate(lastEnded.end)} is the accountant’s figure: Shap’s leave records for ${few(owedThen.uncovered, 3)} start after it`);
+    else if (owedThen.cents !== n(b!.t))
       warn(
-        `annual leave pay owed at ${formatDate(lastEnded.end)} comes to ${rand(owedThen.cents)} by the leave records, and Leave pay owed in the books holds ${rand(n(b!.t))} then: the owner books that year end (Payroll → Leave)`,
+        `annual leave pay owed at ${formatDate(lastEnded.end)} comes to ${rand(owedThen.cents)} by the leave records, and Leave pay owed in the books holds ${rand(n(b!.t))} then: check the leave records are complete, then the owner books that year end (Payroll → Leave)`,
       );
   }
   if (leaveYears.length && !stale.length && !offBooks.length) ok(`Leave pay owed agrees with the leave records at each year end it was booked for (${leaveYears.length})`);
