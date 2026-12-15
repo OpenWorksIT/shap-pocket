@@ -110,7 +110,7 @@ describe('what a share carries, and what the panel says goes', () => {
     for (const never of ['12 Made-up Close', 'Made-up Depot', '7 Made-up Lane', 'guesthouse@example.co.za', '0825550100', '1 Made-up Road', '0825550199', '8001015009087', '0121212120', 'Made-up Bank 000000', 'CA 999-999', '7777700', '3333300', '1212100', '65to74', 'salary elsewhere'])
       expect(text, never).not.toContain(never);
     expect(SHARE_WHAT_GOES).toMatch(
-      /Left out: photos of your slips; your employees’ ID, tax and bank numbers; your customers’, workers’ and jobs’ contact details, addresses and notes; the address, phone, email and bank details in your settings and on your trading names; where your trips went from and to, and your vehicle’s name; and the tax estimates you’ve saved \(with any income from elsewhere\)\./,
+      /Left out: photos of your slips; your employees’ ID, tax and bank numbers, and the details SARS’s certificates ask of them \(home address, cellphone, email, bank account\); your customers’, workers’ and jobs’ contact details, addresses and notes; the address, phone, email and bank details in your settings and on your trading names, and the contact person for SARS; where your trips went from and to, and your vehicle’s name; and the tax estimates you’ve saved \(with any income from elsewhere\)\./,
     );
     expect(SHARE_WHAT_GOES).toMatch(/Nothing goes until you choose where to send or save it/);
   });

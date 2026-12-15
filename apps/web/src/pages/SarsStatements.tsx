@@ -34,7 +34,7 @@ const lastWords = (s: Pick<Statement, 'kind' | 'lastPeriod'>) =>
 export function SarsStatements() {
   const { isOwner, settings, has } = useAuthed();
   const toast = useToast();
-  const { data, error, reload } = useApi<{ statements: Statement[] }>('/api/sars-statements');
+  const { data, error, reload } = useApi<{ statements: Statement[]; older: number }>('/api/sars-statements');
   const may = isOwner;
   const kinds: SarsStatementKind[] = [...(settings.vatRegistered ? (['vat'] as const) : []), ...(has('payroll') || settings.payeRegistered ? (['paye'] as const) : []), 'income_tax'];
   const today = todayIso();
@@ -176,6 +176,11 @@ export function SarsStatements() {
               </li>
             ))}
           </ul>
+          {data.older > 0 && (
+            <p className="xs muted panel-pad">
+              {data.older} older statement{data.older === 1 ? ' is' : 's are'} kept but not shown here: only the newest {data.statements.length} are checked against the books.
+            </p>
+          )}
         </section>
       )}
     </div>

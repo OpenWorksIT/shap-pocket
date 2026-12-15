@@ -910,27 +910,33 @@ export async function buildStatements(db: Db, fyEnd: string, detailsOverride?: S
   // by the owner once the year has ended. Bonuses earned and not yet paid (28.8), and leave on day
   // labour, are the accountant's to provide for.
   const salaried = moved(['salaries', 'director_salary']);
-  if (salaried) {
+  const leaveAcc = accounts.find((a) => a.systemKey === 'leave_payable');
+  // What Leave pay owed holds at the year end, whoever put it there (the owner's booking, or a journal).
+  const leaveHeld = leaveAcc ? -val(leaveAcc, 'atEnd') : 0;
+  if (salaried || leaveHeld !== 0) {
     const owed = await leaveOwedAt(db, fyEnd);
     const [booked] = await db<{ owedCents: string }[]>`select owed_cents from leave_pay_years where fy_end = ${fyEnd}`;
-    const bookedCents = booked ? Number(booked.owedCents) : null;
+    const caveats =
+      ' Leave earned before Shap’s leave records started for someone is in them only once it’s given (Payroll → Leave asks), and a provision your accountant already keeps on another account would count it twice: take that one out.';
     look(
       'Annual leave pay owed to employees at the year end is in the books (IFRS for SMEs 28.6)',
-      bookedCents === owed.cents || (bookedCents == null && owed.cents === 0),
-      bookedCents === owed.cents
-        ? `${formatZar(owed.cents)} of annual leave pay owed, from Shap’s leave records (Payroll → Leave).`
-        : bookedCents == null && owed.cents === 0
-          ? 'Shap’s leave records show no annual leave owed at the year end.'
-          : bookedCents == null
-            ? `Shap’s leave records show ${formatZar(owed.cents)} of annual leave pay owed at the year end, not yet in the books: the owner books it (Payroll → Leave). Check the leave records are complete first.`
-            : `${formatZar(bookedCents)} was booked, but the leave records now show ${formatZar(owed.cents)}: book it again (Payroll → Leave).`,
+      leaveHeld === owed.cents,
+      leaveHeld === owed.cents
+        ? owed.cents
+          ? `${formatZar(owed.cents)} of annual leave pay owed, from Shap’s leave records (Payroll → Leave), is in Leave pay owed.${caveats}`
+          : 'Shap’s leave records show no annual leave owed at the year end, and Leave pay owed holds nothing.'
+        : !booked
+          ? `Shap’s leave records show ${formatZar(owed.cents)} of annual leave pay owed at the year end, and Leave pay owed holds ${formatZar(leaveHeld)}: the owner books the year end (Payroll → Leave), which puts it right. Check the leave records are complete first.${caveats}`
+          : `Leave pay owed holds ${formatZar(leaveHeld)} at the year end, but the leave records now show ${formatZar(owed.cents)}: book it again (Payroll → Leave).${caveats}`,
     );
   }
   if (salaried || dayMonths > 0)
     look(
-      'Leave pay and bonuses owed to employees at the year end are provided for (IFRS for SMEs 28.6)',
+      salaried
+        ? `Bonuses owed to employees${dayMonths > 0 ? ', and leave owed on day labour,' : ''} at the year end are provided for (IFRS for SMEs 28.8${dayMonths > 0 ? ', 28.6' : ''})`
+        : 'Leave pay and bonuses owed on day labour at the year end are provided for (IFRS for SMEs 28.6, 28.8)',
       false,
-      `${salaried ? 'A bonus earned by the year end and paid after it isn’t in Shap’s leave records' : 'Shap’s leave records are for employees on payroll'}${dayMonths > 0 ? ', and Workers doesn’t for day labour (from 24 hours a month, the BCEA’s leave applies: s19(1))' : ''}: if any is owing at the year end, your accountant provides for it with a journal.`,
+      `${salaried ? 'A bonus earned by the year end and paid after it isn’t in Shap’s records' : 'Shap’s leave records are for employees on payroll, and Workers keeps no bonuses'}${dayMonths > 0 ? `${salaried ? ',' : ''} and Workers keeps no leave for day labour (from 24 hours a month, the BCEA’s leave applies: s19(1))` : ''}: if any is owing at the year end, your accountant provides for it with a journal.`,
     );
   // Day labour, usually employment in the law, paid outside Payroll (28.4(a)): what's owed on it isn't in the books.
   if (dayEmployees)

@@ -13,17 +13,18 @@ import type { Ctx } from '../context.js';
 import { audit } from '../lib/audit.js';
 import { getSettings, today } from '../lib/books.js';
 import { badRequest, notFound } from '../lib/errors.js';
-import { statementCheck, statements } from '../lib/sars-statements.js';
+import { statementCheck, statements, STATEMENTS_SHOWN } from '../lib/sars-statements.js';
 import { parse } from '../lib/validate.js';
 
 export function registerSarsStatementRoutes(app: FastifyInstance, ctx: Ctx): void {
   const { sql } = ctx;
 
-  /** Each statement, newest first, with the books' figure beside it. */
+  /** The newest statements (STATEMENTS_SHOWN), with the books' figure beside each. */
   app.get('/api/sars-statements', { preHandler: requireRole('owner', 'accountant') }, async () => {
     const out = [];
     for (const s of await statements(sql)) out.push({ ...s, check: await statementCheck(sql, s) });
-    return { statements: out };
+    const [{ kept }] = await sql<[{ kept: number }]>`select count(*)::int as kept from sars_statements`;
+    return { statements: out, older: Math.max(0, kept - STATEMENTS_SHOWN) };
   });
 
   /** A statement typed in (or typed again for the same kind and day: it replaces that one). */

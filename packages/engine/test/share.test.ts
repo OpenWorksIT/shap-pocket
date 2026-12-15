@@ -76,20 +76,28 @@ describe('sharing the books with the accountant', () => {
   });
 
   it('leaves out who signs in, photos of slips, and people’s numbers and contact details (security P2, words 1)', async () => {
+    // What SARS's certificate asks of an employee, and the employer's contact person for SARS (from
+    // Shap 1.34's security review: these went in the share).
+    await env.sql`update employees set tax_details = ${env.sql.json({ cellphone: '0825550123', email: 'lindiwe@made-up.example', bankAccount: '9876543210', homeAddress: { street: '5 Made-up Avenue' } })} where name = 'Made-up Lindiwe'`;
+    await env.sql`update settings set sars_employer = ${env.sql.json({ contactName: 'Made-up Contact', contactCell: '0825550456', contactEmail: 'sars-contact@made-up.example' })}`;
     const f = await share();
     expect(f.records).not.toHaveProperty('users');
     expect(f.records).not.toHaveProperty('attachments');
     const text = JSON.stringify(f);
-    for (const never of ['guesthouse@example.co.za', '0825550100', '1 Made-up Road', '0825550199', 'Made-up Bank 000000']) expect(text).not.toContain(never);
+    for (const never of ['guesthouse@example.co.za', '0825550100', '1 Made-up Road', '0825550199', 'Made-up Bank 000000', '0825550123', 'lindiwe@made-up.example', '9876543210', '5 Made-up Avenue', 'Made-up Contact', '0825550456', 'sars-contact@made-up.example'])
+      expect(text, never).not.toContain(never);
     const emp = f.records.employees!.find((e) => e.name === 'Made-up Lindiwe')!;
     expect(emp).not.toHaveProperty('id_number');
     expect(emp).not.toHaveProperty('bank_details');
+    expect(emp).not.toHaveProperty('tax_details');
+    expect(f.records.settings![0]).not.toHaveProperty('sars_employer');
     expect(f.records.journals!.every((j) => j.created_by === null)).toBe(true);
     // What does go, and the panel says so: the workers paid, by name.
     expect(text).toContain('Made-up Thabo');
     // (What goes, said in full, is held to a file in share-file.test.ts.)
     expect(SHARE_WHAT_GOES).toMatch(/customers, suppliers, workers, employees, partners and shareholders and what you paid them/);
-    expect(SHARE_WHAT_GOES).toMatch(/Left out: photos of your slips; your employees’ ID, tax and bank numbers; your customers’, workers’ and jobs’ contact details/);
+    expect(SHARE_WHAT_GOES).toMatch(/Left out: photos of your slips; your employees’ ID, tax and bank numbers, and the details SARS’s certificates ask of them \(home address, cellphone, email, bank account\); your customers’, workers’ and jobs’ contact details/);
+    expect(SHARE_WHAT_GOES).toMatch(/and the contact person for SARS;/);
   });
 
   it('says nothing changed when nothing did: credit notes and lines in any order (accounting 2 and 3)', async () => {

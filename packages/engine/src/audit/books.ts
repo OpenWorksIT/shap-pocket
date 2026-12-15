@@ -22,7 +22,7 @@
  * audit (deploy/vps/audit-server.sh) and by the tests, which also break the books on purpose to
  * see each check catch it (test/books-audit.test.ts).
  */
-import { addDays, featureOn, financialYear, formatZar, needsFullTaxInvoice, vatIncluded, vatPeriod, vatRateOn } from '@shap/shared';
+import { addDays, featureOn, financialYear, formatDate, formatZar, needsFullTaxInvoice, vatIncluded, vatPeriod, vatRateOn } from '@shap/shared';
 import type { Ctx } from '../context.js';
 
 type Db = Ctx['sql'];
@@ -220,8 +220,14 @@ export async function auditBooks(db: Db, on = today()): Promise<AuditItem[]> {
   if (stale.length) warn(`leave recorded or changed since the leave pay owed was booked for ${few(stale, 3)}: book it again (Payroll → Leave) so the year end has what’s owed`);
   if (offBooks.length) warn(`Leave pay owed in the books isn’t what was booked for ${few(offBooks, 3)}: a journal by hand or a year-end figure moved it. Booking it again (Payroll → Leave) puts it right, if that’s what’s owed`);
   if (!leaveYears.some((y) => y.fyEnd === lastEnded.end) && !(lock && lock >= lastEnded.end)) {
+    // Not booked for the last year end: what the leave records say is owed then against what Leave
+    // pay owed holds (an earlier year's figure still there after the leave was paid out, say).
     const owedThen = await leaveOwedAt(db, lastEnded.end);
-    if (owedThen.cents > 0) warn(`annual leave pay owed at ${lastEnded.end} comes to ${rand(owedThen.cents)} by the leave records, and isn’t in the books for that year end: the owner books it (Payroll → Leave)`);
+    const [b] = await db<{ t: string }[]>`select coalesce(-sum(l.amount_cents), 0)::bigint as t from ledger l join accounts a on a.id = l.account_id where a.system_key = 'leave_payable' and l.date <= ${lastEnded.end}::date`;
+    if (owedThen.cents !== n(b!.t))
+      warn(
+        `annual leave pay owed at ${formatDate(lastEnded.end)} comes to ${rand(owedThen.cents)} by the leave records, and Leave pay owed in the books holds ${rand(n(b!.t))} then: the owner books that year end (Payroll → Leave)`,
+      );
   }
   if (leaveYears.length && !stale.length && !offBooks.length) ok(`Leave pay owed agrees with the leave records at each year end it was booked for (${leaveYears.length})`);
 
