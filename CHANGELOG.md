@@ -26,20 +26,25 @@ What changed in each version of Shap Pocket, newest first.
   in the balance on a VAT, PAYE (EMPSA) or income tax statement from eFiling, its date and the last
   period on it, and see what the books have for the same day and periods, and the difference, with
   where to look. Typed in for now.
-- **From Shap 1.34's reviews, in the code Pocket shares** (two rounds; CPDAUDIT.md section 3): the
+- **From Shap 1.34's reviews, in the code Pocket shares** (three rounds; CPDAUDIT.md section 3): the
   file you share with your accountant leaves out your employees' home address, cellphone, email and
   bank account for SARS, and your contact person for SARS, as the share panel says, and every column
   it carries is listed as going or left out. The e@syFile file leaves out the certificate of anyone
   whose PAYE had the medical scheme fees tax credit taken off in the period (whatever their medical
-  aid is now), with a note giving the credit Pocket took off (also in the EMP501's CSV), for you to
-  capture on e@syFile with the contributions SARS asks for; initials are A to Z only. Leave: a day's
-  pay is the month's full salary on file, to the cent (a part month, or a figure typed wrongly and
-  put right, doesn't change it); someone no longer employed stops earning leave at their last pay
+  aid is now), with a note giving the credit Shap took off (also in the EMP501's CSV), for you to
+  capture on e@syFile with the contributions SARS asks for; for pay lines from before the credit was
+  kept, it's worked out again only where their PAYE works out exactly, and otherwise the certificate
+  is left out, saying to check it from their payslips; initials are A to Z only. Leave: a day's pay
+  is the month's full salary, to the cent: the salary on file when the month's pay line was made, or
+  a raise typed on the line (a part month, a figure typed wrongly and put right, or a raise put on
+  file for a later month doesn't change it); someone no longer employed stops earning leave at their last pay
   run; balances are to the cent and days to the hundredth; Leave asks what someone already employed
   was owed until you give it and tick that it is; a year end the leave records don't reach is your
   accountant's figure (not compared or booked); and the year end's check looks at Leave pay owed
-  itself, naming anyone whose opening is missing. A later year's provisional tax and tax charge
-  aren't counted against an income tax statement, and the newest 60 SARS statements are shown.
+  itself, naming anyone employed then whose opening is missing. A later year's provisional tax and
+  tax charge (dated on its year end) aren't counted against an income tax statement, though an
+  assessed year's under-provision booked later is, and the newest 60 SARS statements are shown.
+- React Router updated (7.18.7) for two security advisories.
 - From Shap's 1.33 audit, what it noted, put right in the shared code: an asset made from a cost
   checks the cost's own period is open; a cost type's change of kind is in the audit log with what
   it moved; a used payment account can't carry its history to another line of the statements.

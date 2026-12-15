@@ -193,7 +193,7 @@ Shap's CPD audit (section 7) has each review; what was Pocket's own:
   logged) and `-round10` (a cost type's kind can't move a closed period's VAT between boxes 14
   and 15), each failing without its fix.
 - **Next version, before release** (with Shap 1.34; Shap's CPDAUDIT.md, "The five reviews of
-  1.34", both rounds): Shap 1.34's reviews, in the shared code. Round one (`41de945`): the share
+  1.34", all three rounds): Shap 1.34's reviews, in the shared code. Round one (`41de945`): the share
   leaves out employees' tax details and the contact person for SARS, as the share panel says;
   e@syFile's initials A to Z, a postal code abroad cleaned, certificates with the medical scheme fees
   tax credit left out and said (Pocket doesn't record the contributions SARS asks for); leave paid
@@ -218,4 +218,14 @@ Shap's CPD audit (section 7) has each review; what was Pocket's own:
   `review-shap-1.34-round2-leave.test.ts`, `review-shap-1.34-words.test.ts`,
   `share-columns.test.ts`, and new cases in `share.test.ts`, `share-file.test.ts`,
   `easyfile.test.ts`, `sars-statements.test.ts`, `payroll.test.ts` and `leave.test.ts`, each failing
-  without its fix.
+  without its fix. After them (`c63b8e5`), a draft's full month's salary worked out on every
+  recompute. Round three (Shap's third check, no must-fix): the year end's check names only someone
+  employed then or counted in it, never someone who'd left before their records start; older pay
+  lines' medical credit worked out only where their PAYE works out exactly, otherwise the
+  certificate left out saying to check it from the payslips (`MEDICAL_UNSURE`); the income tax
+  statement check takes off only a later year's charge dated on its year end, read from the
+  journals; each pay line keeps the salary on file when it was made (`file_salary_cents`, 048), so a
+  raise put on file doesn't reach an earlier month's draft; the booking's toast. Pocket's own: React
+  Router moved to 7.18.7 for two advisories published since (`audit-deps` failed CI on `c63b8e5`).
+  Tests: `review-shap-1.34-round3.test.ts`, and the new cases in `easyfile.test.ts` and
+  `sars-statements.test.ts`.

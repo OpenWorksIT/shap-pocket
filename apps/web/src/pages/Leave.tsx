@@ -375,7 +375,7 @@ function LeavePayOwed() {
       const r = await api<{ alsoBooked: string[]; directorsAssumed: boolean }>('/api/leave/pay-owed', { body: { fyEnd: data.fy.end } });
       toast(
         `${r.alsoBooked.length ? `Booked, and booked again for the year ends after it (${andList(r.alsoBooked.map((d) => formatDate(d)))})` : 'Booked: it’s in the books at the year end'}${
-          r.directorsAssumed ? '. The directors’ share of what Leave pay owed held before is taken as their share now (the leave records don’t reach back then): your accountant checks it' : ''
+          r.directorsAssumed ? '. The directors’ share of what Leave pay owed held before is taken as their share now (the leave records don’t reach back then), for your accountant to check' : ''
         }`,
       );
       await reload();

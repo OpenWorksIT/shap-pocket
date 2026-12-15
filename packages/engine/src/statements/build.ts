@@ -934,7 +934,7 @@ export async function buildStatements(db: Db, fyEnd: string, detailsOverride?: S
       look(
         label,
         false,
-        `What ${namesOf(owed.openings)} ${owed.openings.length === 1 ? 'was' : 'were'} owed when Shap’s leave records for them started hasn’t been given (Payroll → Leave asks), so the ${formatZar(owed.cents)} the records show at the year end is short: give it under Employees, then book the year end again. Leave pay owed holds ${formatZar(leaveHeld)}.`,
+        `What ${namesOf(owed.openings)} ${owed.openings.length === 1 ? 'was' : 'were'} owed when Shap’s leave records for them started hasn’t been given, so the ${formatZar(owed.cents)} the records show at the year end is short: give it under Employees, then book the year end again. Leave pay owed holds ${formatZar(leaveHeld)}.`,
       );
     else
     look(

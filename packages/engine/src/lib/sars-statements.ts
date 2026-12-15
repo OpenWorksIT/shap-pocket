@@ -76,10 +76,16 @@ export async function statementCheck(db: Db, s: SarsStatement): Promise<Statemen
     const [r] = await db<{ c: string }[]>`
       select coalesce(sum(amount_cents), 0)::bigint as c from sars_payments
       where kind = 'irp6' and date <= ${s.statementDate}::date and period > ${s.lastPeriod.slice(0, 7)}`;
+    // Only a charge dated on a later year end (Shap 1.34's third review): an assessed year's
+    // under-provision booked on another day (a change in estimate, IFRS for SMEs 29.4) is on SARS's
+    // statement, so it stays. Read from the journals themselves, not the ledger view.
     const [later] = await db<{ c: string }[]>`
-      select coalesce(-sum(l.amount_cents), 0)::bigint as c from ledger l join accounts a on a.id = l.account_id
-      where a.system_key = 'income_tax_payable' and l.amount_cents < 0 and l.date > ${s.lastPeriod}::date and l.date <= ${s.statementDate}::date
-        and exists (select 1 from ledger x join accounts b on b.id = x.account_id where x.source = l.source and x.source_id = l.source_id and b.system_key = 'income_tax')`;
+      select coalesce(sum(jl.credit_cents), 0)::bigint as c
+      from journal_lines jl join journals j on j.id = jl.journal_id join accounts a on a.id = jl.account_id
+      cross join (select fy_end_month from settings where id) st
+      where a.system_key = 'income_tax_payable' and jl.credit_cents > 0 and j.date > ${s.lastPeriod}::date and j.date <= ${s.statementDate}::date
+        and extract(month from j.date) = st.fy_end_month and j.date = (date_trunc('month', j.date) + interval '1 month' - interval '1 day')::date
+        and exists (select 1 from journal_lines x join accounts b on b.id = x.account_id where x.journal_id = j.id and b.system_key = 'income_tax')`;
     books = (await owedOn(db, ['income_tax_payable'], s.statementDate)) + Number(r!.c) - Number(later!.c);
     how = 'The income tax account on that day (the year-end tax journals, less the provisional tax paid), without the years after the statement’s last one (their tax charge and provisional tax)';
   }
