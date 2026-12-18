@@ -2,7 +2,7 @@
 
 What changed in each version of Shap Pocket, newest first.
 
-## Unreleased (on develop, before the CPD audit)
+## 1.12.0 (18 December 2026)
 
 - **Leave, every kind of it** (from Shap, in the code Pocket shares). Payroll → Leave: annual,
   sick and family responsibility leave in their BCEA cycles, maternity, parental, adoption and
